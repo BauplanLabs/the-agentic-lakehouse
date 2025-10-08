@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 import bauplan
+import time
 from datetime import datetime
 from verifier import verify_agent_work
 from pathlib import Path
@@ -18,23 +19,28 @@ def initialize_pipeline(bauplan_client):
     print("\n" + "=" * 60)
     print("Run a pipeline to have a failed job to repair")
     print("=" * 60 + "\n")
+    user_name = bauplan_client.info().user.username
+    branch_name = f"{user_name}.ieee"
     # first create a claudeagent.ieee - delete if exists so we start from main again
-    if bauplan_client.has_branch("claudeagent.ieee"):
-        bauplan_client.delete_branch("claudeagent.ieee")
-        
-    branch = bauplan_client.create_branch("claudeagent.ieee", from_ref="main")
+    if bauplan_client.has_branch(branch_name):
+        bauplan_client.delete_branch(branch_name)
+
+    branch = bauplan_client.create_branch(branch_name, from_ref="main")
     path = Path(__file__).parent.absolute()
     run_state = bauplan_client.run(
         project_dir=os.path.join(path, "bpln_pipeline"), 
         dry_run=True, 
         cache="off", 
-        ref=branch
+        ref=branch_name
     )
     # the pipeline should fail because of an intentional syntax error
     assert run_state.job_status != "SUCCESS", f"Got: {run_state.job_status}"
     print("\n" + "=" * 60)
     print("Pipeline initialization complete")
     print("=" * 60 + "\n")
+    # sleep a bit
+    time.sleep(5)
+    return
 
 
 def run_agent(model: str, query: str):

@@ -1,5 +1,6 @@
 import sys
 import os
+import bauplan
 from dotenv import load_dotenv
 
 # Add parent directory to path to find modules
@@ -123,7 +124,8 @@ def test_run_agent_failed_jobs_query_claude():
 
     model = create_model("claudeagent")
     server_params = get_server_params("claudeagent")
-    initialize_pipeline(bauplan_profile="claudeagent")
+    bauplan_client = bauplan.Client(profile="claudeagent")
+    initialize_pipeline(bauplan_client)
     final_query = (
         bauplan_agent_system_prompt + "\n\n" + bauplan_failed_jobs_analysis
     )

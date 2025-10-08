@@ -87,7 +87,7 @@ def agent_loop(
         # calculate token usage by looping over memory steps and summing token_usage
         for step in agent.memory.get_full_steps():
             if "token_usage" in step and step["token_usage"]:
-                total_tokens += step["token_usage"]
+                total_tokens += step["token_usage"].get("total_tokens", 0)
                 
         return result, tool_calls, total_tokens
 
