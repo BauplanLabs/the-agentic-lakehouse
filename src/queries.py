@@ -17,10 +17,11 @@ bauplan_failed_jobs_analysis = (
 )
 
 bauplan_pipeline_repair = (
-    "Check for the LAST failed Bauplan job (in the last 60 minutes) ran with your own user name."
+    "Check for the LAST failed Bauplan job (consider only the last 60 minutes) ran with your own user name."
     " Using telemetry and all the available data to come up with a hypothesis about the cause of the failure."
     " Download the project code, fix the issue by generating correct code, and run the pipeline again"
-    " on a debug branch, making sure you start from the same commit as the failed job."
-    " Return as an answer a small description of your fix, and the name of the debug branch you created"
-    " for further inspection."
+    " on a new debug branch, making sure you start from the same commit as the failed job."
+    " Once you are done and the pipeline runs successfully, return as a final answer ONLY the name of the branch"
+    " you created and nothing else."
 )
+ 

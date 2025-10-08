@@ -50,7 +50,7 @@ def create_logging_wrapper(obj, tool_calls_list: List[Dict[str, Any]]):
 
 
 def agent_loop(
-    model: LiteLLMModel, server_params: dict, query: str, verbose: bool = False
+    model: LiteLLMModel, server_params: dict, query: str
 ):
     """Run the agent loop with the given model and query
 
@@ -58,7 +58,6 @@ def agent_loop(
         model: The LiteLLM model to use
         server_params: MCP server parameters
         query: The query to run
-        verbose: Enable verbose output
 
     Returns:
         tuple: (result, tool_calls) - the agent result and list of tool calls

@@ -1,14 +1,11 @@
 import os
 from dotenv import load_dotenv
 import bauplan
-import argparse
+from datetime import datetime
+from verifier import verify_agent_work
 from pathlib import Path
 from model_utils import create_model, get_server_params
-from queries import (
-    # bauplan_user_name_question,
-    # bauplan_failed_jobs_analysis
-    bauplan_pipeline_repair as _query
-)
+from queries import bauplan_pipeline_repair as _query
 from prompts import bauplan_agent_system_prompt
 from smol_react_bauplan import agent_loop
 
@@ -16,14 +13,22 @@ from smol_react_bauplan import agent_loop
 load_dotenv()
 
 
-def initialize_pipeline(bauplan_profile: str):
+def initialize_pipeline(bauplan_client):
+    """Run the pipeline once to have a failed job to repair"""
     print("\n" + "=" * 60)
-    print("Initializing pipeline for test profiles")
+    print("Run a pipeline to have a failed job to repair")
     print("=" * 60 + "\n")
-    bauplan_client = bauplan.Client(profile=bauplan_profile)
+    # first create a claudeagent.ieee - delete if exists so we start from main again
+    if bauplan_client.has_branch("claudeagent.ieee"):
+        bauplan_client.delete_branch("claudeagent.ieee")
+        
+    branch = bauplan_client.create_branch("claudeagent.ieee", from_ref="main")
     path = Path(__file__).parent.absolute()
     run_state = bauplan_client.run(
-        project_dir=os.path.join(path, "bpln_pipeline"), dry_run=True, cache="off"
+        project_dir=os.path.join(path, "bpln_pipeline"), 
+        dry_run=True, 
+        cache="off", 
+        ref=branch
     )
     # the pipeline should fail because of an intentional syntax error
     assert run_state.job_status != "SUCCESS", f"Got: {run_state.job_status}"
@@ -32,14 +37,8 @@ def initialize_pipeline(bauplan_profile: str):
     print("=" * 60 + "\n")
 
 
-def run_agent(model: str, query: str, verbose: bool):
-    """Run the agent and send results to Slack
-
-    Args:
-        model: Model name to use
-        query: Query to run
-        verbose: Enable verbose output
-    """
+def run_agent(model: str, query: str):
+    """Run the agents"""
     # Create the model
     model_instance = create_model(model)
     # Get MCP server parameters
@@ -47,8 +46,24 @@ def run_agent(model: str, query: str, verbose: bool):
     # Pre-pend bauplan-specific instructions
     final_query = bauplan_agent_system_prompt + "\n\n" + query
     # Run the agent
-    result, tool_calls = agent_loop(model_instance, server_params, final_query, verbose)
+    result, tool_calls = agent_loop(model_instance, server_params, final_query)
+    
+    return result, tool_calls
 
+
+def main(
+    profile: str,
+    query: str,
+    verbose: bool = True,
+):
+    bauplan_client = bauplan.Client(profile=profile)
+    print("\n" + "=" * 60)
+    print(f"Running Bauplan agent with model {profile} at {datetime.now()}")
+    print("=" * 60 + "\n")
+    # run the pipeline to have a failed job to repair
+    initialize_pipeline(bauplan_client)
+    # run the agent
+    result, tool_calls = run_agent(model=profile, query=query)
     if verbose:
         print(f"RESULT: {result}")
         print("\n" + "=" * 60)
@@ -61,12 +76,33 @@ def run_agent(model: str, query: str, verbose: bool):
         print("\n" + "=" * 60)
         print(f"Total tool calls: {len(tool_calls)}")
         print("=" * 60)
-
-    return result, tool_calls
+    # now, do the proof-checking - pass the result (which should be a valid branch name)
+    # to the verifier and if it passes, we are good to merge the branch!
+    is_verified = False
+    try:
+        is_verified = verify_agent_work(
+            bauplan_client=bauplan_client, branch=result
+        )
+    except AssertionError as e:
+        print(f"Verification failed: {e}")
+    finally:
+        if is_verified:
+            print(f"Verification successful, merging {result} into main")
+            bauplan_client.merge_branch(source_ref=result, into_branch='main')
+        else:
+            print("Verification failed, not merging")
+    # now we are done, say goodbye
+    print("\n" + "=" * 60)
+    print(f"Agent run complete at {datetime.now()}")
+    print("See you, agentic cowboy!")
+    print("=" * 60 + "\n")
+    
+    return
 
 
 if __name__ == "__main__":
     # Set up argument parser
+    import argparse
     parser = argparse.ArgumentParser(
         description="Trigger Bauplan agent in direct or indirect mode"
     )
@@ -81,7 +117,7 @@ if __name__ == "__main__":
         "--query",
         type=str,
         default=_query,
-        help="Query to run on the agent",
+        help="User request to trigger the agent, default to pipeline repair query",
     )
     parser.add_argument(
         "--verbose",
@@ -90,7 +126,9 @@ if __name__ == "__main__":
         help="Enable verbose output with tool call tracing",
     )
     args = parser.parse_args()
-    # run the pipeline to have a failed job to repair
-    initialize_pipeline(bauplan_profile=args.profile)
-    # run the agent
-    result, tool_calls = run_agent(model=args.model, query=args.query, verbose=args.verbose)
+    main(
+        profile=args.profile,
+        query=args.query,
+        verbose=args.verbose,
+    )
+    

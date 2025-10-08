@@ -1,10 +1,10 @@
-# Safe, Untrusted, ``Proof-Carrying'' AI Agents: towards the agentic lakehouse
+# Safe, Untrusted, Proof-Carrying AI Agents: towards the agentic lakehouse
 
 ## Overview
 
-This repo contains the code to reproduce the prototype system presented in our paper "Safe, Untrusted, ``Proof-Carrying'' AI Agents: towards the agentic lakehouse" (LINK TBC); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a data pipeline in a cloud lakehouse (and do it safely and under human supervision).
+This repo contains the code to reproduce the prototype system presented in our paper "Safe, Untrusted, Proof-Carrying AI Agents: towards the agentic lakehouse" (LINK TBC); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a data pipeline in a cloud lakehouse (and do it safely and under human supervision).
 
-If you're curious about the final result before diving into the code, you can check out this short video (LINK TBC) for a walkthrough of the prototype.
+If you're curious about the final result before diving into the code, you can check out this [short video](https://www.loom.com/share/fc79b52601074a5ba06e2f0272be3c62?sid=b957584f-efc0-4337-b9b1-1564832a6298) for a walkthrough of the prototype.
 
 ## Setup
 
