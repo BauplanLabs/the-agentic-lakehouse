@@ -46,9 +46,9 @@ def run_agent(model: str, query: str):
     # Pre-pend bauplan-specific instructions
     final_query = bauplan_agent_system_prompt + "\n\n" + query
     # Run the agent
-    result, tool_calls = agent_loop(model_instance, server_params, final_query)
+    result, tool_calls, total_tokens = agent_loop(model_instance, server_params, final_query)
     
-    return result, tool_calls
+    return result, tool_calls, total_tokens
 
 
 def main(
@@ -63,7 +63,7 @@ def main(
     # run the pipeline to have a failed job to repair
     initialize_pipeline(bauplan_client)
     # run the agent
-    result, tool_calls = run_agent(model=profile, query=query)
+    result, tool_calls, total_tokens = run_agent(model=profile, query=query)
     if verbose:
         print(f"RESULT: {result}")
         print("\n" + "=" * 60)
@@ -75,6 +75,7 @@ def main(
             print(f"    Args: {call['kwargs']}")
         print("\n" + "=" * 60)
         print(f"Total tool calls: {len(tool_calls)}")
+        print(f"Total tokens used: {total_tokens}")
         print("=" * 60)
     # now, do the proof-checking - pass the result (which should be a valid branch name)
     # to the verifier and if it passes, we are good to merge the branch!

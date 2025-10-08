@@ -34,7 +34,7 @@ def get_server_params(model_name: str) -> dict:
     mcp_transport = "streamable-http"
     model_to_params = {
         "gptagent": {
-            "url": "http://localhost:8001/mcp",
+            "url": "http://localhost:8000/mcp",
             "transport": mcp_transport,
             "bpln_user": "gptagent",
         },

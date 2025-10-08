@@ -95,7 +95,8 @@ def test_run_agent_username_query_claude():
     server_params = get_server_params("claudeagent")
     expected_username = "claudeagent"
     final_query = bauplan_agent_system_prompt + "\n\n" + bauplan_user_name_question
-    final_answer, tool_calls = agent_loop(model, server_params, final_query)
+    final_answer, tool_calls, total_tokens = agent_loop(model, server_params, final_query)
+    assert total_tokens > 0, "Expected total_tokens to be greater than 0"
     verify_username_response(final_answer, tool_calls, expected_username)
 
     return None
@@ -110,7 +111,8 @@ def test_run_agent_titanic_query_claude():
     final_query = (
         bauplan_agent_system_prompt + "\n\n" + titanic_women_survivor_question
     )
-    final_answer, tool_calls = agent_loop(model, server_params, final_query)
+    final_answer, tool_calls, total_tokens = agent_loop(model, server_params, final_query)
+    assert total_tokens > 0, "Expected total_tokens to be greater than 0"
     verify_titanic_response(final_answer, tool_calls)
 
     return None
@@ -125,7 +127,8 @@ def test_run_agent_failed_jobs_query_claude():
     final_query = (
         bauplan_agent_system_prompt + "\n\n" + bauplan_failed_jobs_analysis
     )
-    final_answer, tool_calls = agent_loop(model, server_params, final_query)
+    final_answer, tool_calls, total_tokens = agent_loop(model, server_params, final_query)
+    assert total_tokens > 0, "Expected total_tokens to be greater than 0"
     verify_failed_jobs_response(final_answer, tool_calls)
 
     return None

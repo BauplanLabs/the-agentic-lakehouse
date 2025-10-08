@@ -60,7 +60,8 @@ def agent_loop(
         query: The query to run
 
     Returns:
-        tuple: (result, tool_calls) - the agent result and list of tool calls
+        tuple: (result, tool_calls, total_tokens) where result is the agent's response,
+                tool_calls is a list of tool call logs, and total_tokens is the total token usage
     """
     # Create list to track tool calls for this run
     tool_calls: List[Dict[str, Any]] = []
@@ -82,6 +83,11 @@ def agent_loop(
             additional_authorized_imports=["json"],
         )
         result = agent.run(query)
-
-        return result, tool_calls
+        total_tokens = 0
+        # calculate token usage by looping over memory steps and summing token_usage
+        for step in agent.memory.get_full_steps():
+            if "token_usage" in step and step["token_usage"]:
+                total_tokens += step["token_usage"]
+                
+        return result, tool_calls, total_tokens
 
