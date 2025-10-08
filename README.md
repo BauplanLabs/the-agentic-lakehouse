@@ -2,15 +2,15 @@
 
 ## Overview
 
-This repo contains the code to reproduce the prototype system presented in our paper "Safe, Untrusted, ``Proof-Carrying'' AI Agents: towards the agentic lakehouse" (LINK TBC); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a cloud data pipeline in a modern lakehouse, and do it safely and under human supervision.
+This repo contains the code to reproduce the prototype system presented in our paper "Safe, Untrusted, ``Proof-Carrying'' AI Agents: towards the agentic lakehouse" (LINK TBC); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a data pipeline in a cloud lakehouse (and do it safely and under human supervision).
 
-If you're curious about the final result before diving into the code, you can check out this short video (LINK TBC) for a walkthrough of the system.
+If you're curious about the final result before diving into the code, you can check out this short video (LINK TBC) for a walkthrough of the prototype.
 
 ## Setup
 
 ### Bauplan API key
 
-To use Bauplan, you need to obtain a free API key from the [Bauplan website](https://www.bauplanlabs.com/). Once you have your API key, follow the instructions to create a local configuration file.
+To use Bauplan, you need a free API key from the [website](https://www.bauplanlabs.com/). Once you have your key, follow the instructions to create a local configuration file.
 
 ### Python environment
 
@@ -40,6 +40,8 @@ NOTE: we use `claude` as the model for this example and `claudeagent` as the cor
 
 ## Run the agent
 
+When launching the main agentic loop, the script will first run a faulty pipeline (the code is in `bpln_pipeline`) to create a failed job, and then it will run the agent prompting it to repair (generically) recent failed jobs (the exact request to the agent is in `queries.py`) - since we have just ran a pipeline, we know that the request can be fullfilled. Of course, you can check the [Bauplan dashboard](https://app.bauplanlabs.com/jobs) to check that indeed the run was attempted and failed.
+
 ```bash
 cd src
 uv run python launch_agent.py
@@ -50,10 +52,11 @@ uv run python launch_agent.py
 We provide scenario-based tests to make sure the agent is calling the expected MCP-provided tools for certain predefined queries. To run the tests, make sure the MCP server is running (see above) and then run:
 
 ```bash
+cd src
 uv run pytest -vvv
 ```
 
-NOTE: tests are currently only set up for the `claude` model and `claudeagent` Bauplan profile.
+NOTE: tests are currently only set up for the `claudeagent` profile.
 
 ## License
 
