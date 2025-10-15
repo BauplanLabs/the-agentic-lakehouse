@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repo contains the code to reproduce the prototype system presented in our paper ["Safe, Untrusted, Proof-Carrying AI Agents: towards the agentic lakehouse"](https://arxiv.org/pdf/2510.09567); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a data pipeline in a cloud lakehouse (and do it safely and under human supervision).
+This repo contains the code to reproduce the prototype presented in our paper ["Safe, Untrusted, Proof-Carrying AI Agents: towards the agentic lakehouse"](https://arxiv.org/pdf/2510.09567); in particular, we leverage [Bauplan](https://arxiv.org/pdf/2410.17465) as a programmable lakehouse (together with its MCP server) to showcase how an LLM-based agent can autonomously repair a data pipeline in a cloud lakehouse (and do it safely and under human supervision).
 
 If you're curious about the final result before diving into the code, you can check out this [short video](https://www.loom.com/share/fc79b52601074a5ba06e2f0272be3c62) for a walkthrough of the prototype.
 
@@ -38,7 +38,7 @@ NOTE: we use `claude` as the model for this example and `claudeagent` as the cor
 
 ## Run the "self-repairing pipeline" loop
 
-## Run the agent
+### Run the agent
 
 When launching the main agentic loop, the script will first run a faulty pipeline (the code is in `bpln_pipeline`) to create a failed job, and then it will run the agent prompting it to repair (generically) recent failed jobs (the exact request to the agent is in `queries.py`) - since we have just ran a pipeline, we know that the request can be fullfilled. Of course, you can check the [Bauplan dashboard](https://app.bauplanlabs.com/jobs) to check that indeed the run was attempted and failed.
 
@@ -47,7 +47,7 @@ cd src
 uv run python launch_agent.py
 ```
 
-## Run the tests
+### Run the tests
 
 We provide scenario-based tests to make sure the agent is calling the expected MCP-provided tools for certain predefined queries. To run the tests, make sure the MCP server is running (see above) and then run:
 
