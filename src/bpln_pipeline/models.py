@@ -1,7 +1,7 @@
 import bauplan
 
 
-@bauplan.model(materialization_strategy="REPLACE", name='A')
+@bauplan.model(materialization_strategy="REPLACE", name='a')
 @bauplan.python("3.10")
 def join_and_filter(
     trips=bauplan.Model(
@@ -17,9 +17,9 @@ def join_and_filter(
     return pickup_location_table
 
 
-@bauplan.model(materialization_strategy="REPLACE", name='B')
+@bauplan.model(materialization_strategy="REPLACE", name='b')
 @bauplan.python("3.11", pip={"pandas": "2.0.0"})
-def clean_and_transform(data=bauplan.Model("A")):
+def clean_and_transform(data=bauplan.Model("a")):
     import pandas as pd
     df = data.to_pandas()
     df = df[df["trip_miles"] > 0.0]

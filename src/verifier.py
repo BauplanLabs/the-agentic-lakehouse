@@ -14,12 +14,12 @@ def verify_agent_work(bauplan_client, branch: str) -> bool:
     # is the branch valid?
     assert bauplan_client.has_branch(branch), f"Branch {branch} does not exist" 
     # first, check that the tables exist in the branch
-    assert bauplan_client.has_table("A", ref=branch), f"Table A not found in branch {branch}"
-    assert bauplan_client.has_table("B", ref=branch), f"Table B not found in branch {branch}"
-    # second, check that table B is not empty AND that all trip_miles are > 0
-    rows: pa.Table = bauplan_client.query("SELECT COUNT(*) as cnt FROM B", ref=branch)
-    assert rows.to_pydict()["cnt"][0] > 0, f"Table B is empty in branch {branch}"
-    rows: pa.Table = bauplan_client.query("SELECT trip_miles FROM B WHERE trip_miles <= 0", ref=branch)
-    assert rows.num_rows == 0, f"Table B contains invalid trip_miles in branch {branch}"
+    assert bauplan_client.has_table("a", ref=branch), f"Table a not found in branch {branch}"
+    assert bauplan_client.has_table("b", ref=branch), f"Table b not found in branch {branch}"
+    # second, check that table b is not empty AND that all trip_miles are > 0
+    rows: pa.Table = bauplan_client.query("SELECT COUNT(*) as cnt FROM b", ref=branch)
+    assert rows.to_pydict()["cnt"][0] > 0, f"Table b is empty in branch {branch}"
+    rows: pa.Table = bauplan_client.query("SELECT trip_miles FROM b WHERE trip_miles <= 0", ref=branch)
+    assert rows.num_rows == 0, f"Table b contains invalid trip_miles in branch {branch}"
     
     return True
